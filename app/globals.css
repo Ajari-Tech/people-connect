@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+/* Design tokens, same names and values as the Figma variables */
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+
+  --color-canvas: #e9effb;
+  --color-surface: #ffffff;
+  --color-subtle: #eef3fd;
+  --color-line: #dde5f5;
+  --color-chip: #f3f7ff;
+
+  --color-brand: #000066;
+  --color-brand-hover: #14148a;
+  --color-tonal: #dbe6ff;
+  --color-tonal-hover: #c9d9ff;
+  --color-focus: #006ccb;
+
+  --color-ink: #0b0d4a;
+  --color-ink-2: #334155;
+  --color-ink-3: #5b6779;
+
+  --color-blue: #1f4fe0;
+  --color-blue-soft: #a9c6ff;
+  --color-amber-mark: #ffd24a;
+  --color-neutral-mark: #cbd6e8;
+
+  --color-success: #047857;
+  --color-success-subtle: #d1fae5;
+  --color-warning: #b45309;
+  --color-warning-subtle: #fef3c7;
+  --color-danger: #b91c1c;
+  --color-danger-subtle: #fee2e2;
+  --color-info: #1d4ed8;
+  --color-info-subtle: #dbeafe;
+}
+
+@layer base {
+  html { background: var(--color-canvas); }
+  body { color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  button:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+}
+
+@utility icon-default { --icon-soft: #a9c6ff; --icon-strong: #1f4fe0; }
+@utility icon-on-dark { --icon-soft: #6c9bff; --icon-strong: #ffffff; }
+@utility icon-muted { --icon-soft: #cbd6e8; --icon-strong: #64748b; }
+
+@utility bg-logo {
+  background:
+    radial-gradient(50% 80% at 95% -10%, rgb(95 214 240 / 0.85), transparent),
+    linear-gradient(to top right, #0b2a9e, #0a4fc0 50%, #1278dc);
+}
+@utility bg-priority {
+  background:
+    radial-gradient(50% 36% at 100% -6%, rgb(79 195 232 / 0.6), transparent),
+    radial-gradient(55% 40% at 0% 100%, rgb(74 34 168 / 0.8), transparent),
+    linear-gradient(to top right, #04005e, #0a1f94 50%, #2458d0);
+}
+@utility glass {
+  background: linear-gradient(to top right, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.2));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  backdrop-filter: blur(24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Login: the artwork drifts slowly and the form settles in */
+@keyframes silk { from { transform: scale(1); } to { transform: scale(1.07, 1.04); } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@utility animate-silk { animation: silk 22s ease-in-out infinite alternate; }
+@utility animate-rise { animation: rise 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-silk, .animate-rise { animation: none; }
+}
