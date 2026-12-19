@@ -21,7 +21,7 @@ const topics = [
     items: [
       { q: "What happens when the face scan fails?", a: "After 3 tries the person shows up under Follow-up. Reset their face data there, then they can scan again.", href: "/attendance/follow-up", link: "Open follow-up" },
       { q: "When does someone count as late?", a: "After 09:15. Choose Late in the daily monitor to see who it was.", href: "/attendance", link: "Open daily monitor" },
-      { q: "Who fixes a wrong attendance record?", a: "Only the People team. Open the record under Follow-up, ask the lead what happened if you need to, then accept or change it. Leads can’t edit attendance.", href: "/attendance/follow-up", link: "Open follow-up" },
+      { q: "Who fixes a wrong attendance record?", a: "Only the People team. Find the record under Follow-up, then accept the suggestion or change it. You can ask the lead what happened first. Leads can’t edit attendance.", href: "/attendance/follow-up", link: "Open follow-up" },
       { q: "Why can’t I close the month?", a: "Every open record needs a decision first. Month close shows how many are left.", href: "/attendance/month-close", link: "Open month close" },
       { q: "I closed the month too early. Can I open it again?", a: "Yes. Choose Reopen under Month close, change the record, then close the month again.", href: "/attendance/month-close", link: "Open month close" },
     ],

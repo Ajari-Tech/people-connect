@@ -40,21 +40,21 @@ export function BarRows({ label, data, max, focus }: { label: string; data: { na
   );
 }
 
-/** One bar split into its parts, with a line for each part below. */
-export function SplitBar({ label, data }: { label: string; data: { name: string; value: number; text: string; color: string }[] }) {
+/** One bar split into its parts, with a line for each part below. `compact` puts the lines in two columns. */
+export function SplitBar({ label, data, compact = false }: { label: string; data: { name: string; value: number; text: string; color: string }[]; compact?: boolean }) {
   const total = data.reduce((n, d) => n + d.value, 0);
   return (
     <div>
-      <div aria-hidden="true" className="flex h-5 gap-0.5 overflow-hidden rounded-lg">
+      <div aria-hidden="true" className={`flex gap-0.5 overflow-hidden ${compact ? "h-3 rounded-full" : "h-5 rounded-lg"}`}>
         {data.map((d) => <span key={d.name} className={d.color} style={{ width: `${(d.value / total) * 100}%` }} />)}
       </div>
-      <ul aria-label={label} className="mt-4">
+      <ul aria-label={label} className={compact ? "mt-4 grid grid-cols-2 gap-x-6 gap-y-2" : "mt-4"}>
         {data.map((d) => (
-          <li key={d.name} className="flex items-center gap-3 py-3 text-sm">
-            <span aria-hidden="true" className={`size-3 rounded-full ${d.color}`} />
+          <li key={d.name} className={`flex items-center ${compact ? "gap-2 text-[13px]" : "gap-3 py-3 text-sm"}`}>
+            <span aria-hidden="true" className={`shrink-0 rounded-full ${compact ? "size-2.5" : "size-3"} ${d.color}`} />
             <span className="flex-1">{d.name}</span>
             <span className="font-semibold">{d.text}</span>
-            <span className="w-10 text-right text-ink-2 tabular-nums">{Math.round((d.value / total) * 100)}%</span>
+            {!compact && <span className="w-10 text-right text-ink-2 tabular-nums">{Math.round((d.value / total) * 100)}%</span>}
           </li>
         ))}
       </ul>

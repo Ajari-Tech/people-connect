@@ -91,11 +91,15 @@ export const hoursOf = (entry: Entry) => (minutesOf(entry) ? hoursText(minutesOf
 /** A record that looks wrong. Only the People team can change attendance. A lead can be asked what happened, but never edits. */
 export type AttendanceIssue = {
   id: string; name: string; team: string; day: number; lead: string;
-  issue: string; recorded: string; source: string; found: string;
+  issue: string; recorded: string;
+  /** How they clock in. Missing when nothing was scanned. */
+  source?: string;
   /** Working days open, once past the 2-day limit. */
   lateDays?: number;
   /** When the lead was asked, and what they said. */
   asked?: string; answer?: string;
+  /** Something else that backs the suggested decision. */
+  tip?: string;
   /** The suggested decision, and what the record says afterwards. */
   action: string; result: string;
   /** What the daily record becomes with the suggested decision. Without it the record stays the same. */
@@ -105,15 +109,15 @@ export type AttendanceIssue = {
 };
 
 export const attendanceIssues: AttendanceIssue[] = [
-  { id: "x-tom", name: "Tom Becker", team: "Revenue", day: 6, lead: "Elena Rossi", issue: "Absent, no leave request", recorded: "No clock-in", source: "No scan", found: "Thu 16 Jul · 09:15", lateDays: 3, asked: "Fri 17 Jul · 09:00", action: "Keep as absent", result: "Kept as absent" },
-  { id: "x-noah", name: "Noah Fischer", team: "Engineering", day: 6, lead: "Elena Rossi", issue: "No clock-out", recorded: "In 08:58, out missing", source: "Face ID · WFH", found: "Thu 16 Jul · 23:59", lateDays: 3, asked: "Fri 17 Jul · 09:00", answer: "Noah finished at 18:10.", action: "Use 18:10", result: "Clock-out set to 18:10", fix: { status: "On time", in: "08:58", out: "18:10" } },
-  { id: "x-aisha", name: "Aisha Rahman", team: "Engineering", day: 7, lead: "Marco Bianchi", issue: "WFH, location was off", recorded: "In 08:44, out 21:03", source: "Face ID · WFH", found: "Fri 17 Jul · 08:44", lateDays: 2, action: "Accept record", result: "Accepted as recorded" },
-  { id: "x-elena", name: "Elena Rossi", team: "Design", day: 8, lead: "Sarah Adams", issue: "Forgot to clock out", recorded: "In 09:01, asks for out 18:12", source: "Face ID · Office", found: "Today · 08:20", action: "Accept 18:12", result: "Clock-out set to 18:12", fix: { status: "On time", in: "09:01", out: "18:12" } },
-  { id: "x-marco", name: "Marco Bianchi", team: "Finance", day: 8, lead: "Sarah Adams", issue: "No clock-out", recorded: "In 08:52, out missing", source: "Face ID · Office", found: "Mon 20 Jul · 23:59", action: "Use 18:00", result: "Clock-out set to 18:00", fix: { status: "On time", in: "08:52", out: "18:00" } },
-  { id: "x-lena", name: "Lena Vogt", team: "Finance", day: 9, lead: "Marco Bianchi", issue: "Face scan failed", recorded: "No clock-in after 3 tries", source: "Face ID · Office", found: "Today · 09:12", action: "Reset face data", result: "Face data reset, Lena can scan again" },
-  { id: "x-daniel", name: "Daniel Weiss", team: "Revenue", day: 9, lead: "Omar Haddad", issue: "Absent, no leave request", recorded: "No clock-in", source: "No scan", found: "Today · 09:15", action: "Keep as absent", result: "Kept as absent" },
-  { id: "x-bayu", name: "Bayu Saputra", team: "Engineering", day: 5, lead: "Marco Bianchi", issue: "No clock-out", recorded: "In 08:51, out missing", source: "Face ID · Office", found: "Wed 15 Jul · 23:59", asked: "Thu 16 Jul · 08:40", answer: "Bayu left at 18:05.", action: "Use 18:05", decided: "Thu 16 Jul · 10:05", result: "Clock-out set to 18:05" },
-  { id: "x-wulan", name: "Wulan Sari", team: "Revenue", day: 4, lead: "Omar Haddad", issue: "Scanner was busy", recorded: "Asks for clock-in 08:50", source: "Face ID · Office", found: "Tue 14 Jul · 09:20", action: "Accept 08:50", decided: "Tue 14 Jul · 11:30", result: "Clock-in set to 08:50" },
+  { id: "x-tom", name: "Tom Becker", team: "Revenue", day: 6, lead: "Elena Rossi", issue: "Absent, no leave request", recorded: "No clock-in", lateDays: 3, asked: "Fri 17 Jul · 09:00", action: "Keep as absent", result: "Kept as absent" },
+  { id: "x-noah", name: "Noah Fischer", team: "Engineering", day: 6, lead: "Elena Rossi", issue: "No clock-out", recorded: "In 08:58, out missing", source: "Face ID · WFH", lateDays: 3, asked: "Fri 17 Jul · 09:00", answer: "Noah finished at 18:10.", action: "Use 18:10", result: "Clock-out set to 18:10", fix: { status: "On time", in: "08:58", out: "18:10" } },
+  { id: "x-aisha", name: "Aisha Rahman", team: "Engineering", day: 7, lead: "Marco Bianchi", issue: "WFH, location was off", recorded: "In 08:44, out 21:03", source: "Face ID · WFH", lateDays: 2, tip: "Overtime until 21:00 was approved.", action: "Accept record", result: "Accepted as recorded" },
+  { id: "x-elena", name: "Elena Rossi", team: "Design", day: 8, lead: "Sarah Adams", issue: "Forgot to clock out", recorded: "In 09:01, asks for out 18:12", source: "Face ID · Office", action: "Accept 18:12", result: "Clock-out set to 18:12", fix: { status: "On time", in: "09:01", out: "18:12" } },
+  { id: "x-marco", name: "Marco Bianchi", team: "Finance", day: 8, lead: "Sarah Adams", issue: "No clock-out", recorded: "In 08:52, out missing", source: "Face ID · Office", tip: "18:00 is the normal end of the day.", action: "Use 18:00", result: "Clock-out set to 18:00", fix: { status: "On time", in: "08:52", out: "18:00" } },
+  { id: "x-lena", name: "Lena Vogt", team: "Finance", day: 9, lead: "Marco Bianchi", issue: "Face scan failed", recorded: "No clock-in after 3 tries", source: "Face ID · Office", action: "Reset face data", result: "Face data reset, Lena can scan again" },
+  { id: "x-daniel", name: "Daniel Weiss", team: "Revenue", day: 9, lead: "Omar Haddad", issue: "Absent, no leave request", recorded: "No clock-in", action: "Keep as absent", result: "Kept as absent" },
+  { id: "x-bayu", name: "Bayu Saputra", team: "Engineering", day: 5, lead: "Marco Bianchi", issue: "No clock-out", recorded: "In 08:51, out missing", source: "Face ID · Office", asked: "Thu 16 Jul · 08:40", answer: "Bayu left at 18:05.", action: "Use 18:05", decided: "Thu 16 Jul · 10:05", result: "Clock-out set to 18:05" },
+  { id: "x-wulan", name: "Wulan Sari", team: "Revenue", day: 4, lead: "Omar Haddad", issue: "Scanner was busy", recorded: "Asks for clock-in 08:50", source: "Face ID · Office", action: "Accept 08:50", decided: "Tue 14 Jul · 11:30", result: "Clock-in set to 08:50" },
 ];
 
 export function entryFor(name: string, day: number, marks: Record<string, Entry>, resolved: string[]): Entry {
