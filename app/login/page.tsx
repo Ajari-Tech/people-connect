@@ -26,11 +26,11 @@ export default function LoginPage() {
         <section className="relative flex h-[320px] items-end px-6 pb-[62px] lg:absolute lg:bottom-10 lg:left-10 lg:block lg:h-auto lg:w-[46%] lg:p-0">
           <div className="mx-auto w-full max-w-[400px] lg:mx-0 lg:max-w-none">
             <p className="text-balance text-[30px] font-medium leading-[1.12] tracking-tight text-brand lg:text-[clamp(1.75rem,3.05vw,3.5rem)]">
-              Take the day off. <br />
-              We’ll handle the paperwork.
+              Less admin. <br />
+              More time for people.
             </p>
             <p className="mt-6 hidden max-w-[440px] text-pretty leading-relaxed text-ink-2 lg:block">
-              Clock in, ask for leave and get an answer, all in one place. No more chasing approvals.
+              From a new hire’s first day to everyday attendance, leave and overtime. Everything your team needs, in one place.
             </p>
           </div>
         </section>

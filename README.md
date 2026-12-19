@@ -21,10 +21,17 @@ Then open http://localhost:3000.
 | --- | --- |
 | Sign in | Design and form checks work, with no real accounts |
 | Dashboard | Works with sample data |
-| Leave: managers to approve | Approve, decline and undo |
+| Leave: leads to approve | Approve, decline and undo |
 | Leave: staff to monitor | Filter, remind and reassign |
 | Leave: history | Lists decided requests |
-| Employees, Attendance, Overtime, Payroll, Reports, Settings | Placeholder pages |
+| Request leave | Counts working days, checks the balance, cancel |
+| Employees and profile | Search, filter, export, add and edit |
+| Attendance | Monitor each day, fix wrong records (People team only), recap per person, close the month |
+| Overtime | Staff only: follow claims, remind, reassign, history. Leads are not eligible |
+| Reports | Four reports with CSV export |
+| Settings and Help | Organization, members, notifications, approval rules, searchable answers |
+
+Not built yet: leave balance ledger, offboarding, billing and integrations.
 
 Changes are kept in memory only. Reloading the page resets them.
 
@@ -32,19 +39,20 @@ Changes are kept in memory only. Reloading the page resets them.
 
 - `app/` pages
 - `components/` shared interface parts
-- `lib/data.ts` sample data
+- `lib/data.ts`, `lib/people.ts`, `lib/attendance.ts` sample data
 - `lib/leave-store.tsx` leave decisions and reminders
+- `lib/work-store.tsx` everything else that changes while you use the app
 - `app/globals.css` colours and other design tokens
 
 ## Deploy
 
-The app is hosted on Cloudflare Workers as static files. Cloudflare rebuilds it after every commit to `main`.
+The app is hosted on Cloudflare Workers as static files. Once the repository is connected in Cloudflare, every commit to `main` rebuilds it. Until then, upload the `out` folder from `npm run build` by hand.
 
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
 - Settings file: `wrangler.jsonc`. The project name in Cloudflare must match `name` in that file.
 
-Keep Cloudflare Access turned on for the site, so only invited people can open it.
+The site is public and shows sample data only. Turn on Cloudflare Access and add real sign-in before using real employee data.
 
 ## Checks
 

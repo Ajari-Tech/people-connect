@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use, useMemo, useState, type ReactNode } from "react";
-import { managerRequests, staffRequests, type StaffRequest } from "@/lib/data";
+import { leadRequests, staffRequests, type StaffRequest } from "@/lib/data";
 
 export type Decision = "approved" | "declined";
 
@@ -12,7 +12,7 @@ type LeaveStore = {
   staff: StaffRequest[];
   openStaffCount: number;
   remind: (id: string) => void;
-  reassign: (id: string, manager: string) => void;
+  reassign: (id: string, lead: string) => void;
 };
 
 const LeaveContext = createContext<LeaveStore | null>(null);
@@ -28,11 +28,11 @@ export function LeaveProvider({ children }: { children: ReactNode }) {
     return {
       decisions,
       decide: (id, decision) => setDecisions((all) => ({ ...all, [id]: decision })),
-      waitingCount: managerRequests.filter((r) => !decisions[r.id]).length,
+      waitingCount: leadRequests.filter((r) => !decisions[r.id]).length,
       staff,
       openStaffCount: staff.filter((r) => r.status === "waiting" || r.status === "late").length,
       remind: (id) => change(id, { reminded: "Just now" }),
-      reassign: (id, manager) => change(id, { manager, status: "waiting", reminded: undefined }),
+      reassign: (id, lead) => change(id, { lead, status: "waiting", reminded: undefined }),
     };
   }, [decisions, staff]);
 

@@ -1,11 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useRef, type ReactNode } from "react";
-import { Avatar, Badge, type BadgeTone } from "@/components/ui";
-import type { StaffRequest, StaffStatus } from "@/lib/data";
-import { useLeave } from "@/lib/leave-store";
+import { Avatar, Badge, Button, type BadgeTone } from "@/components/ui";
+import type { StaffStatus } from "@/lib/data";
 
 export const statusBadge: Record<StaffStatus, { tone: BadgeTone; label: string }> = {
   waiting: { tone: "warning", label: "Waiting" },
@@ -14,28 +11,7 @@ export const statusBadge: Record<StaffStatus, { tone: BadgeTone; label: string }
   declined: { tone: "neutral", label: "Declined" },
 };
 
-export const staffWhen = (r: StaffRequest) => r.decided ?? `Asked ${r.submitted.split(" · ")[0].replace("Today", "today")}`;
-
-export function LeaveTabs() {
-  const pathname = usePathname();
-  const { waitingCount, openStaffCount } = useLeave();
-  const tabs = [
-    { href: "/leave", label: `Managers to approve · ${waitingCount}`, short: `To approve · ${waitingCount}` },
-    { href: "/leave/monitor", label: `Staff to monitor · ${openStaffCount}`, short: `To monitor · ${openStaffCount}` },
-    { href: "/leave/history", label: "History", short: "History" },
-  ];
-  return (
-    <nav aria-label="Leave views" className="max-w-full self-start overflow-x-auto rounded-2xl bg-surface p-1">
-      <ul className="flex">
-        {tabs.map((tab) => (
-          <li key={tab.href}>
-            <Link href={tab.href} aria-current={pathname === tab.href ? "page" : undefined} className={`flex min-h-10 items-center whitespace-nowrap rounded-xl px-3 text-[13px] sm:px-4 font-medium transition-colors -outline-offset-2 ${pathname === tab.href ? "bg-brand text-white" : "text-ink-2 hover:bg-subtle hover:text-ink"}`}><span className="max-sm:hidden">{tab.label}</span><span className="sm:hidden">{tab.short}</span></Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
+export const staffWhen = (r: { submitted: string; decided?: string }) => r.decided ?? `Asked ${r.submitted.split(" · ")[0].replace("Today", "today")}`;
 
 const columns = "grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 md:grid-cols-[1.32fr_1.3fr_0.88fr_108px]";
 
@@ -46,10 +22,10 @@ export function ListCard({ title, filters, headings, children }: { title: string
         <h2 className="font-semibold">{title}</h2>
         {filters}
       </div>
-      <div aria-hidden="true" className={`${columns} px-3 py-3 text-xs font-medium uppercase tracking-wide text-ink-2 max-md:hidden`}>
+      <div aria-hidden="true" className={`${columns} px-3 pb-3 pt-6 text-xs font-medium uppercase tracking-wide text-ink-2 max-md:hidden`}>
         {headings.map((h) => <span key={h}>{h}</span>)}
       </div>
-      <ul className="max-md:mt-3">{children}</ul>
+      <ul className="max-md:mt-5">{children}</ul>
     </section>
   );
 }
@@ -72,7 +48,7 @@ export function RequestRow({ row, selected, onSelect }: { row: Row; selected?: b
   return (
     <li>
       {onSelect
-        ? <button type="button" aria-pressed={selected} onClick={onSelect} className={`${box} transition-colors -outline-offset-2 ${selected ? "bg-subtle" : "hover:bg-chip"}`}>{cells}</button>
+        ? <button type="button" aria-pressed={selected} onClick={onSelect} className={`${box} transition-colors -outline-offset-2 ${selected ? "bg-chip" : "hover:bg-chip/60"}`}>{cells}</button>
         : <div className={box}>{cells}</div>}
     </li>
   );
@@ -106,3 +82,34 @@ export function Facts({ items }: { items: [label: string, value: string][] }) {
 
 export const detailCard = "flex scroll-mt-4 flex-col gap-5 rounded-3xl bg-surface p-6";
 export const twoColumns = "grid grid-cols-1 gap-5 min-[80rem]:grid-cols-[minmax(0,1fr)_320px] min-[85rem]:grid-cols-[minmax(0,1fr)_360px]";
+
+export function Reason({ children }: { children: ReactNode }) {
+  return <div className="text-sm"><h3 className="text-[13px] text-ink-2">Reason</h3><p className="mt-1 font-medium">{children}</p></div>;
+}
+
+type Decision = "approved" | "declined";
+
+/** Approve or decline, then a short confirmation with undo. Pinned to the bottom of the detail card. */
+export function DecisionBar({ decision, what, onDecide, onNext }: { decision?: Decision; what: string; onDecide: (d: Decision | undefined) => void; onNext?: () => void }) {
+  return (
+    <div className="mt-auto pt-2" aria-live="polite">
+      {decision ? (
+        <>
+          <p className="mb-3 flex items-center justify-between gap-3 text-[13px] text-ink-2">
+            You {decision} {what}.
+            <Badge tone={statusBadge[decision].tone}>{statusBadge[decision].label}</Badge>
+          </p>
+          <div className="flex gap-2">
+            {onNext && <Button onClick={onNext} className="flex-1">Next request</Button>}
+            <Button tone="secondary" onClick={() => onDecide(undefined)} className="flex-1">Undo</Button>
+          </div>
+        </>
+      ) : (
+        <div className="flex gap-2">
+          <Button onClick={() => onDecide("approved")} className="flex-1">Approve</Button>
+          <Button tone="secondary" onClick={() => onDecide("declined")} className="flex-1">Decline</Button>
+        </div>
+      )}
+    </div>
+  );
+}

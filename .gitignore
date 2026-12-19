@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+.DS_Store
+
+# Secrets stay on this computer
+.env*
+!.env.example
+*.pem
+*.key
+
+.vercel
+.wrangler
+.claude

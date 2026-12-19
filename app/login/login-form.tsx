@@ -2,10 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
+import { fieldClass } from "@/components/form";
 import { Button } from "@/components/ui";
-
-const fieldClass =
-  "h-12 w-full rounded-2xl bg-subtle px-4 text-base text-ink transition-colors duration-200 placeholder:text-ink-3 hover:bg-[#e6edfc] focus:bg-surface focus:outline-2 focus:outline-offset-0 focus:outline-focus aria-invalid:outline-2 aria-invalid:outline-danger lg:text-sm";
 
 /**
  * Demo sign-in. It checks nothing and sends nothing: the fields have no `name`, so their
@@ -62,7 +60,7 @@ export function LoginForm() {
       <div className="animate-rise [animation-delay:160ms]">
         <div className="mt-2 flex items-center justify-between gap-4 text-sm">
           <label className="flex min-h-11 cursor-pointer items-center gap-2 text-ink-2">
-            <input type="checkbox" defaultChecked className="size-5 accent-brand" />
+            <input type="checkbox" defaultChecked className="checkbox" />
             Keep me signed in
           </label>
           <button type="button" aria-expanded={resetNote} onClick={() => setResetNote(!resetNote)} className="min-h-11 rounded-lg font-semibold text-brand hover:underline">

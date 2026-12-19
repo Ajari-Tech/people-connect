@@ -1,25 +1,28 @@
 "use client";
 
 import { useState, type KeyboardEvent } from "react";
-import { attendance, HEADCOUNT } from "@/lib/data";
+import { attendanceByDay, today } from "@/lib/attendance";
 import { smoothPath, type Point } from "@/lib/chart";
+import { days } from "@/lib/data";
+import { useWork } from "@/lib/work-store";
 
-const LOW = 88;
-const HIGH = 94;
-const TICKS = [94, 92, 90, 88];
-const last = attendance.length - 1;
+const LOW = 70;
+const HIGH = 100;
+const TICKS = [100, 90, 80, 70];
+const last = today;
 
 /* Positions are percentages of the plot, so the chart scales without distorting text or dots. */
-const left = (i: number) => ((i + 0.5) / attendance.length) * 100;
+const left = (i: number) => ((i + 0.5) / days.length) * 100;
 const top = (rate: number) => ((HIGH - rate) / (HIGH - LOW)) * 100;
-const points = attendance.map((d, i): Point => [left(i), top(d.rate)]);
-const line = smoothPath(points);
-const average = attendance.reduce((sum, d) => sum + d.rate, 0) / attendance.length;
-const change = attendance[last].rate - attendance[last - 1].rate;
-const fridays = attendance.flatMap((d, i) => (d.day.startsWith("Fri") ? [i] : []));
+const fridays = days.flatMap((day, i) => (day.startsWith("Fri") ? [i] : []));
 
 export function AttendanceChart() {
+  const { marks, resolved } = useWork();
   const [active, setActive] = useState<number | null>(null);
+  const attendance = attendanceByDay(marks, resolved);
+  const line = smoothPath(attendance.map((d, i): Point => [left(i), top(d.rate)]));
+  const average = attendance.reduce((sum, d) => sum + d.rate, 0) / attendance.length;
+  const change = attendance[last].rate - attendance[last - 1].rate;
   const shown = active === null ? null : attendance[active];
 
   function onKeyDown(e: KeyboardEvent) {
@@ -39,7 +42,7 @@ export function AttendanceChart() {
         </div>
         <p className="flex items-baseline gap-2">
           <span className="text-[28px] font-bold leading-none tracking-tight">{attendance[last].rate.toFixed(1)}%</span>
-          <span className="text-[13px] font-medium text-success">+{change.toFixed(1)} pts vs yesterday</span>
+          <span className={`text-[13px] font-medium ${change < 0 ? "text-danger" : "text-success"}`}>{change < 0 ? "−" : "+"}{Math.abs(change).toFixed(1)} pts vs yesterday</span>
         </p>
       </div>
 
@@ -96,7 +99,7 @@ export function AttendanceChart() {
           {shown && active !== null && (
             <div className="pointer-events-none absolute -top-3 z-10 whitespace-nowrap rounded-xl bg-brand px-3 py-2 text-xs text-white" style={{ left: `${left(active)}%`, transform: `translateX(${-left(active)}%)` }}>
               <span className="font-semibold">{shown.day} Jul · {shown.rate.toFixed(1)}%</span>
-              <span className="block text-[#e8efff]">{shown.onTime.toLocaleString("en-US")} of {HEADCOUNT.toLocaleString("en-US")} on time</span>
+              <span className="block text-[#e8efff]">{shown.onTime} of {shown.people} on time</span>
             </div>
           )}
         </div>
